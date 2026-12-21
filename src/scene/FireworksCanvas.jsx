@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { FireworksSystem } from './FireworksSystem';
 import { createShaadiScene } from './ShaadiProps';
 import { createBeachScene, createWindowScene } from './OtherScenes';
+import { createMarineDriveScene } from './MarineDriveScene';
 import { soundEngine } from '../audio/soundEngine';
 
 function createSkyDome() {
@@ -285,6 +286,7 @@ export default function FireworksCanvas({
     const scenesMap = {
       shaadi: createShaadiScene(),
       beach: createBeachScene(),
+      marine: createMarineDriveScene(),
       window: createWindowScene(),
     };
 
@@ -304,7 +306,12 @@ export default function FireworksCanvas({
       skyDome.material.uniforms.uTopColor.value.copy(activeSceneObj.skyTopColor);
       skyDome.material.uniforms.uBottomColor.value.copy(activeSceneObj.skyBottomColor);
 
-      // Per-scene lighting & shadow control (Juhu Beach uses Moon back-shadow light!)
+      // Hide night stars & moon during the golden sunset Marine Drive scene
+      const isMarine = id === 'marine';
+      stars.visible = !isMarine;
+      moon.visible = stateRef.current.mode !== 'setup' && !isMarine;
+
+      // Per-scene lighting & shadow control
       dirLight.castShadow = !activeSceneObj.useCustomShadowLight;
       dirLight.intensity = activeSceneObj.dirLightIntensity ?? 0.92;
       hemiLight.intensity = activeSceneObj.hemiIntensity ?? 1.45;
@@ -496,8 +503,11 @@ export default function FireworksCanvas({
       }
 
       const isSetup = stateRef.current.mode === 'setup';
-      moon.visible = !isSetup;
-      if (!isSetup) {
+      const isMarine = stateRef.current.sceneId === 'marine';
+      stars.visible = !isMarine;
+      moon.visible = !isSetup && !isMarine;
+
+      if (!isSetup && !isMarine) {
         const p = THREE.MathUtils.clamp(stateRef.current.moonProgress, 0, 1);
         const startY = activeSceneObj.moonStartY ?? 13.8;
         const endY = activeSceneObj.moonEndY ?? 2.2;

@@ -3,6 +3,7 @@ import { soundEngine } from '../audio/soundEngine';
 const SCENES = [
   { id: 'shaadi', label: 'Shaadi' },
   { id: 'beach', label: 'Juhu Beach' },
+  { id: 'marine', label: 'Marine Drive', emoji: '🌅' },
   { id: 'window', label: 'Our window' },
 ];
 
