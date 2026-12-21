@@ -116,7 +116,6 @@ export default function App() {
   const handleCloseClick = useCallback(() => {
     exitAppFullscreen();
     if (mode === 'playing') {
-      // Open Grown-ups gate if child taps X while playing, or go straight to setup if already on setup
       setShowGate(true);
     } else if (mode === 'sleeping') {
       setShowGate(true);
