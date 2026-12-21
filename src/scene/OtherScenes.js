@@ -1529,749 +1529,95 @@ function createWindowGrillTexture() {
 // + Real botanical shading, curved veins & exact half-visible pot!
 // =====================================================
 
-const MONSTERA_LEAF_DEFS = [
-  // 0: Top-Right Hero Leaf (Broad crown, dramatic drooping lobes, inner upper-left slit-hole)
-  {
-    spineBend: 16,
-    seed: 101,
-    webTop: 62,
-    webMid: 72,
-    webBot: 20,
-    tipCurve: 14,
-    leftCrown: { reach: 280, arch: 138, drop: -18, w: 66 },
-    rightCrown: { reach: 292, arch: 134, drop: -8, w: 64 },
-    left: [
-      { y: 205, reach: 334, arch: 78, drop: 58, w: 36, tip: 0.72 },
-      { y: 310, reach: 344, arch: 92, drop: 120, w: 40, tip: 0.68 },
-      { y: 425, reach: 330, arch: 96, drop: 185, w: 42, tip: 0.66 },
-      { y: 555, reach: 286, arch: 88, drop: 222, w: 40, tip: 0.64 },
-      { y: 695, reach: 206, arch: 58, drop: 188, w: 36, tip: 0.62 },
-    ],
-    right: [
-      { y: 196, reach: 326, arch: 74, drop: 56, w: 34, tip: 0.74 },
-      { y: 294, reach: 346, arch: 88, drop: 128, w: 40, tip: 0.68 },
-      { y: 410, reach: 332, arch: 94, drop: 196, w: 42, tip: 0.66 },
-      { y: 540, reach: 282, arch: 84, drop: 230, w: 42, tip: 0.64 },
-      { y: 685, reach: 200, arch: 54, drop: 182, w: 36, tip: 0.62 },
-    ],
-    holes: [[322, 294, 15, 48, 0.24]],
-  },
-  // 1: Top-Left Large Leaf (Asymmetric sweeping leaf: tight upper arch, wide flared lower fingers)
-  {
-    spineBend: -22,
-    seed: 202,
-    webTop: 58,
-    webMid: 68,
-    webBot: 18,
-    tipCurve: -26,
-    leftCrown: { reach: 248, arch: 112, drop: -10, w: 56 },
-    rightCrown: { reach: 266, arch: 120, drop: 4, w: 58 },
-    left: [
-      { y: 215, reach: 318, arch: 66, drop: 78, w: 34, tip: 0.68 },
-      { y: 330, reach: 338, arch: 76, drop: 148, w: 36, tip: 0.64 },
-      { y: 465, reach: 316, arch: 80, drop: 206, w: 38, tip: 0.62 },
-      { y: 605, reach: 258, arch: 66, drop: 208, w: 36, tip: 0.62 },
-      { y: 735, reach: 170, arch: 40, drop: 148, w: 30, tip: 0.6 },
-    ],
-    right: [
-      { y: 202, reach: 296, arch: 64, drop: 40, w: 30, tip: 0.72 },
-      { y: 292, reach: 320, arch: 74, drop: 88, w: 30, tip: 0.7 },
-      { y: 392, reach: 326, arch: 80, drop: 132, w: 32, tip: 0.68 },
-      { y: 505, reach: 300, arch: 78, drop: 168, w: 32, tip: 0.66 },
-      { y: 625, reach: 246, arch: 64, drop: 174, w: 30, tip: 0.64 },
-      { y: 740, reach: 168, arch: 42, drop: 132, w: 26, tip: 0.6 },
-    ],
-    holes: [],
-  },
-  // 2: Mid-Left Compact Leaf (Sharp curved narrow fingers on lower side, shorter upper edge)
-  {
-    spineBend: -18,
-    seed: 303,
-    webTop: 50,
-    webMid: 58,
-    webBot: 16,
-    tipCurve: -22,
-    leftCrown: { reach: 215, arch: 98, drop: -6, w: 46 },
-    rightCrown: { reach: 210, arch: 96, drop: 0, w: 44 },
-    left: [
-      { y: 230, reach: 294, arch: 60, drop: 96, w: 28, tip: 0.66 },
-      { y: 358, reach: 312, arch: 68, drop: 158, w: 30, tip: 0.64 },
-      { y: 500, reach: 284, arch: 70, drop: 196, w: 30, tip: 0.62 },
-      { y: 650, reach: 212, arch: 52, drop: 176, w: 28, tip: 0.6 },
-    ],
-    right: [
-      { y: 220, reach: 256, arch: 54, drop: 44, w: 26, tip: 0.72 },
-      { y: 325, reach: 284, arch: 62, drop: 92, w: 28, tip: 0.7 },
-      { y: 445, reach: 288, arch: 66, drop: 140, w: 28, tip: 0.66 },
-      { y: 575, reach: 250, arch: 58, drop: 164, w: 26, tip: 0.64 },
-      { y: 700, reach: 178, arch: 40, drop: 130, w: 24, tip: 0.62 },
-    ],
-    holes: [],
-  },
-  // 3: Center Small/Medium Leaf (Above pot rim — balanced rounded curved fingers)
-  {
-    spineBend: 10,
-    seed: 404,
-    webTop: 58,
-    webMid: 64,
-    webBot: 18,
-    tipCurve: 10,
-    leftCrown: { reach: 250, arch: 112, drop: -12, w: 54 },
-    rightCrown: { reach: 256, arch: 110, drop: -8, w: 54 },
-    left: [
-      { y: 216, reach: 302, arch: 66, drop: 54, w: 30, tip: 0.7 },
-      { y: 326, reach: 318, arch: 76, drop: 112, w: 32, tip: 0.68 },
-      { y: 452, reach: 304, arch: 80, drop: 166, w: 34, tip: 0.66 },
-      { y: 588, reach: 256, arch: 68, drop: 188, w: 32, tip: 0.64 },
-      { y: 718, reach: 174, arch: 44, drop: 144, w: 28, tip: 0.6 },
-    ],
-    right: [
-      { y: 210, reach: 298, arch: 62, drop: 52, w: 30, tip: 0.7 },
-      { y: 318, reach: 318, arch: 74, drop: 114, w: 32, tip: 0.68 },
-      { y: 442, reach: 308, arch: 80, drop: 168, w: 34, tip: 0.66 },
-      { y: 576, reach: 260, arch: 70, drop: 192, w: 32, tip: 0.64 },
-      { y: 708, reach: 178, arch: 44, drop: 148, w: 28, tip: 0.6 },
-    ],
-    holes: [],
-  },
-  // 4: Mid-Right Cascading Leaf (Wavy left splits + tight dramatic drooping right fingers)
-  {
-    spineBend: 24,
-    seed: 505,
-    webTop: 62,
-    webMid: 70,
-    webBot: 20,
-    tipCurve: 18,
-    leftCrown: { reach: 282, arch: 126, drop: -10, w: 62 },
-    rightCrown: { reach: 288, arch: 122, drop: 0, w: 60 },
-    left: [
-      { y: 208, reach: 328, arch: 70, drop: 44, w: 36, tip: 0.72 },
-      { y: 314, reach: 336, arch: 78, drop: 96, w: 38, tip: 0.7 },
-      { y: 432, reach: 320, arch: 82, drop: 152, w: 38, tip: 0.66 },
-      { y: 562, reach: 274, arch: 74, drop: 194, w: 38, tip: 0.64 },
-      { y: 696, reach: 194, arch: 50, drop: 164, w: 32, tip: 0.62 },
-    ],
-    right: [
-      { y: 206, reach: 318, arch: 76, drop: 82, w: 32, tip: 0.68 },
-      { y: 306, reach: 344, arch: 90, drop: 158, w: 34, tip: 0.64 },
-      { y: 422, reach: 336, arch: 96, drop: 224, w: 34, tip: 0.62 },
-      { y: 552, reach: 292, arch: 86, drop: 248, w: 34, tip: 0.62 },
-      { y: 690, reach: 208, arch: 58, drop: 196, w: 30, tip: 0.6 },
-    ],
-    holes: [],
-  },
-  // 5: Lower-Left Small Leaf (Delicate ribbon-like drooping lower fingers)
-  {
-    spineBend: -20,
-    seed: 606,
-    webTop: 48,
-    webMid: 54,
-    webBot: 16,
-    tipCurve: -20,
-    leftCrown: { reach: 204, arch: 88, drop: -4, w: 42 },
-    rightCrown: { reach: 198, arch: 86, drop: 2, w: 40 },
-    left: [
-      { y: 238, reach: 280, arch: 56, drop: 102, w: 26, tip: 0.66 },
-      { y: 372, reach: 298, arch: 64, drop: 164, w: 28, tip: 0.62 },
-      { y: 518, reach: 270, arch: 66, drop: 198, w: 28, tip: 0.6 },
-      { y: 668, reach: 198, arch: 48, drop: 168, w: 25, tip: 0.58 },
-    ],
-    right: [
-      { y: 228, reach: 240, arch: 48, drop: 44, w: 24, tip: 0.72 },
-      { y: 338, reach: 266, arch: 56, drop: 96, w: 26, tip: 0.68 },
-      { y: 462, reach: 268, arch: 60, drop: 144, w: 26, tip: 0.66 },
-      { y: 595, reach: 230, arch: 52, drop: 164, w: 24, tip: 0.62 },
-      { y: 718, reach: 162, arch: 36, drop: 126, w: 22, tip: 0.6 },
-    ],
-    holes: [],
-  },
-  // 6: Bottom-Left Hero Leaf (Elongated tapered tip, small distinct oval hole near upper-center!)
-  {
-    spineBend: -18,
-    seed: 707,
-    webTop: 58,
-    webMid: 68,
-    webBot: 16,
-    tipCurve: -28,
-    leftCrown: { reach: 242, arch: 104, drop: -8, w: 54 },
-    rightCrown: { reach: 248, arch: 106, drop: -4, w: 52 },
-    left: [
-      { y: 222, reach: 298, arch: 66, drop: 68, w: 32, tip: 0.66 },
-      { y: 336, reach: 314, arch: 78, drop: 132, w: 34, tip: 0.64 },
-      { y: 464, reach: 300, arch: 84, drop: 194, w: 34, tip: 0.62 },
-      { y: 602, reach: 252, arch: 72, drop: 224, w: 32, tip: 0.6 },
-      { y: 738, reach: 178, arch: 48, drop: 184, w: 28, tip: 0.58 },
-    ],
-    right: [
-      { y: 214, reach: 286, arch: 62, drop: 70, w: 32, tip: 0.68 },
-      { y: 326, reach: 306, arch: 76, drop: 138, w: 34, tip: 0.64 },
-      { y: 452, reach: 292, arch: 82, drop: 202, w: 34, tip: 0.62 },
-      { y: 588, reach: 246, arch: 72, drop: 230, w: 32, tip: 0.6 },
-      { y: 726, reach: 172, arch: 48, drop: 186, w: 28, tip: 0.58 },
-    ],
-    holes: [[328, 266, 17, 12, -0.35]],
-  },
-  // 7: Bottom-Right Hero Leaf (Sweeps over ONLY the RIGHT half of the pot!)
-  {
-    spineBend: 22,
-    seed: 808,
-    webTop: 62,
-    webMid: 70,
-    webBot: 20,
-    tipCurve: 20,
-    leftCrown: { reach: 266, arch: 120, drop: -8, w: 58 },
-    rightCrown: { reach: 274, arch: 122, drop: 0, w: 58 },
-    left: [
-      { y: 214, reach: 320, arch: 72, drop: 62, w: 34, tip: 0.68 },
-      { y: 328, reach: 332, arch: 82, drop: 130, w: 36, tip: 0.66 },
-      { y: 458, reach: 312, arch: 86, drop: 192, w: 38, tip: 0.64 },
-      { y: 598, reach: 256, arch: 72, drop: 214, w: 36, tip: 0.62 },
-      { y: 728, reach: 176, arch: 46, drop: 164, w: 30, tip: 0.6 },
-    ],
-    right: [
-      { y: 204, reach: 314, arch: 72, drop: 54, w: 34, tip: 0.7 },
-      { y: 314, reach: 332, arch: 86, drop: 122, w: 38, tip: 0.66 },
-      { y: 440, reach: 316, arch: 90, drop: 188, w: 38, tip: 0.64 },
-      { y: 578, reach: 264, arch: 76, drop: 214, w: 36, tip: 0.62 },
-      { y: 716, reach: 182, arch: 48, drop: 168, w: 30, tip: 0.6 },
-    ],
-    holes: [],
-  },
-];
-
-function createRealisticMonsteraLeafTextures(leafIndex = 0) {
-  const def = MONSTERA_LEAF_DEFS[leafIndex % MONSTERA_LEAF_DEFS.length];
-  const W = 768;
-  const H = 960;
-
-  let seed = 41000 + def.seed * 137;
-  const rand = () => {
-    seed = (seed * 16807) % 2147483647;
-    return (seed - 1) / 2147483646;
-  };
-
-  const colorCanvas = document.createElement('canvas');
-  colorCanvas.width = W;
-  colorCanvas.height = H;
-  const ctx = colorCanvas.getContext('2d');
-
-  const bumpCanvas = document.createElement('canvas');
-  bumpCanvas.width = W;
-  bumpCanvas.height = H;
-  const bCtx = bumpCanvas.getContext('2d');
-  bCtx.fillStyle = '#707070';
-  bCtx.fillRect(0, 0, W, H);
-
-  // Subtle botanical shade variety across the 8 leaves (rich vibrant living green)
-  const palettes = [
-    { top: '#1e662e', mid: '#2d823b', tip: '#3e9947', midrib: '#6db056', vein: '#55994a' },
-    { top: '#1a5a29', mid: '#277535', tip: '#368a40', midrib: '#63a34e', vein: '#4d8c43' },
-    { top: '#247334', mid: '#348f42', tip: '#48a650', midrib: '#77bd5e', vein: '#5da650' },
-  ];
-  const pal = palettes[leafIndex % palettes.length];
-
-  const getMidribX = (y) => {
-    const t = Math.max(0, Math.min(1, (y - 148) / 765));
-    return 384 + Math.sin(t * Math.PI) * def.spineBend + Math.pow(t, 2.6) * def.tipCurve;
-  };
-
-  const evalCubic = (p0, p1, p2, p3, u) => {
-    const m = 1 - u;
-    const m2 = m * m;
-    const u2 = u * u;
-    const x =
-      m2 * m * p0[0] +
-      3 * m2 * u * p1[0] +
-      3 * m * u2 * p2[0] +
-      u2 * u * p3[0];
-    const y =
-      m2 * m * p0[1] +
-      3 * m2 * u * p1[1] +
-      3 * m * u2 * p2[1] +
-      u2 * u * p3[1];
-    const dx =
-      3 * m2 * (p1[0] - p0[0]) +
-      6 * m * u * (p2[0] - p1[0]) +
-      3 * u2 * (p3[0] - p2[0]);
-    const dy =
-      3 * m2 * (p1[1] - p0[1]) +
-      6 * m * u * (p2[1] - p1[1]) +
-      3 * u2 * (p3[1] - p2[1]);
-    const len = Math.hypot(dx, dy) || 1;
-    return { x, y, tx: dx / len, ty: dy / len };
-  };
-
-  const getFingerBezier = (f, side) => {
-    const sx = getMidribX(f.y);
-    const p0 = [sx, f.y];
-    const p1 = [sx + side * f.reach * 0.34, f.y - f.arch];
-    const p2 = [
-      sx + side * f.reach * 0.78,
-      f.y - f.arch * 0.22 + f.drop * 0.44,
-    ];
-    const p3 = [sx + side * f.reach, f.y + f.drop];
-    return [p0, p1, p2, p3];
-  };
-
-  // Sculpted organic tapering finger lobe polygon (zero straight-cut edges, zero atan2 flips!)
-  const traceFingerLobe = (targetCtx, f, side) => {
-    const [p0, p1, p2, p3] = getFingerBezier(f, side);
-    const steps = 24;
-    const upper = [];
-    const lower = [];
-
-    for (let i = 0; i <= steps; i++) {
-      const u = i / steps;
-      const { x, y, tx, ty } = evalCubic(p0, p1, p2, p3, u);
-      const ux = side * ty;
-      const uy = -side * tx;
-
-      // Smooth rounded U-fillet at midrib junction -> lush curved blade -> tapered hooked tip!
-      let scale = 1.0;
-      if (u < 0.22) {
-        const k = 1 - u / 0.22;
-        scale = 1.0 + 0.38 * k * k;
-      } else if (u > 0.65) {
-        const k = (u - 0.65) / 0.35;
-        scale = Math.max(0.22, 1.0 - 0.78 * Math.pow(k, 1.45));
-      } else {
-        scale = 1.0 + 0.08 * Math.sin(((u - 0.22) / 0.43) * Math.PI);
-      }
-
-      const hw = f.w * scale;
-      upper.push([x + ux * hw, y + uy * hw]);
-      lower.push([x - ux * hw, y - uy * hw]);
-    }
-
-    targetCtx.beginPath();
-    targetCtx.moveTo(upper[0][0], upper[0][1]);
-    for (let i = 1; i <= steps; i++) {
-      targetCtx.lineTo(upper[i][0], upper[i][1]);
-    }
-
-    // Smooth parametric pointed-rounded sickle tip cap (no atan2 wraparound bugs!)
-    const end = evalCubic(p0, p1, p2, p3, 1.0);
-    const eux = side * end.ty;
-    const euy = -side * end.tx;
-    const tipHalfW = f.w * 0.22;
-    const tipLen = f.w * (0.45 + (f.tip || 0.65) * 0.35);
-    for (let k = 1; k < 8; k++) {
-      const phi = (k / 8) * Math.PI;
-      const c = Math.cos(phi);
-      const s = Math.sin(phi);
-      targetCtx.lineTo(
-        p3[0] + c * tipHalfW * eux + s * tipLen * end.tx,
-        p3[1] + c * tipHalfW * euy + s * tipLen * end.ty
-      );
-    }
-
-    for (let i = steps; i >= 0; i--) {
-      targetCtx.lineTo(lower[i][0], lower[i][1]);
-    }
-    targetCtx.closePath();
-  };
-
-  // --- STEP 1: Build Complete Sculpted Leaf Silhouette (Union of Web + Heart Crown + All Fingers!) ---
-  ctx.clearRect(0, 0, W, H);
-  ctx.fillStyle = '#257034';
-
-  // 1a) Gently curving tapering central midrib web holding all fingers together
-  const webSteps = 32;
-  const webL = [];
-  const webR = [];
-  for (let i = 0; i <= webSteps; i++) {
-    const t = i / webSteps;
-    const y = 148 + t * 765;
-    const cx = getMidribX(y);
-    let hw;
-    if (t < 0.35) {
-      hw = def.webTop + (def.webMid - def.webTop) * Math.sin((t / 0.35) * Math.PI * 0.5);
-    } else {
-      const k = (t - 0.35) / 0.65;
-      hw = def.webMid * (1 - k * 0.84) + def.webBot * k;
-    }
-    webL.push([cx - hw, y]);
-    webR.push([cx + hw, y]);
-  }
-  ctx.beginPath();
-  ctx.moveTo(webL[0][0], webL[0][1]);
-  for (let i = 1; i <= webSteps; i++) ctx.lineTo(webL[i][0], webL[i][1]);
-  // Slightly curved pointed Monstera bottom apex tip
-  const tipPtX = getMidribX(918) + def.tipCurve * 0.16;
-  ctx.quadraticCurveTo(tipPtX, 944, webR[webSteps][0], webR[webSteps][1]);
-  for (let i = webSteps - 1; i >= 0; i--) ctx.lineTo(webR[i][0], webR[i][1]);
-  ctx.quadraticCurveTo(384, 182, webL[0][0], webL[0][1]);
-  ctx.closePath();
-  ctx.fill();
-
-  // 1b) Upper broad heart-shaped crown ear lobes (left & right curving over heart cleft)
-  const drawCrownLobe = (crown, side) => {
-    const sx = getMidribX(176);
-    const f = {
-      y: 176,
-      reach: crown.reach,
-      arch: crown.arch,
-      drop: crown.drop,
-      w: crown.w,
-      tip: 0.38,
-    };
-    traceFingerLobe(ctx, f, side);
-    ctx.fill();
-
-    // Smooth heart bridge rounding top sinus shoulder
-    ctx.beginPath();
-    ctx.ellipse(
-      sx + side * (crown.reach * 0.38),
-      116,
-      crown.reach * 0.34,
-      62,
-      side * 0.18,
-      0,
-      Math.PI * 2
-    );
-    ctx.fill();
-  };
-  drawCrownLobe(def.leftCrown, -1);
-  drawCrownLobe(def.rightCrown, 1);
-
-  // 1c) All unique curved finger lobes on Left & Right
-  def.left.forEach((f) => {
-    traceFingerLobe(ctx, f, -1);
-    ctx.fill();
-  });
-  def.right.forEach((f) => {
-    traceFingerLobe(ctx, f, 1);
-    ctx.fill();
-  });
-
-  // --- STEP 2: Erase Exact Small Inner Oval Fenestration Holes (Opaque Black!) ---
-  if (def.holes && def.holes.length > 0) {
-    ctx.save();
-    ctx.globalCompositeOperation = 'destination-out';
-    ctx.fillStyle = '#000000';
-    def.holes.forEach(([hx, hy, rx, ry, rot]) => {
-      ctx.beginPath();
-      ctx.ellipse(hx, hy, rx, ry, rot, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.restore();
-  }
-
-  // --- STEP 3: Rich Living Chlorophyll Shading, Curved Veins & 3D Bump (`source-atop`) ---
-  ctx.save();
-  ctx.globalCompositeOperation = 'source-atop';
-
-  // Vibrant organic gradient across entire leaf silhouette
-  const grad = ctx.createLinearGradient(110, 45, 650, 910);
-  grad.addColorStop(0.0, pal.top);
-  grad.addColorStop(0.42, pal.mid);
-  grad.addColorStop(0.84, pal.tip);
-  grad.addColorStop(1.0, pal.mid);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, W, H);
-
-  // Natural organic mottled chlorophyll depth (no plastic uniform fill!)
-  for (let i = 0; i < 380; i++) {
-    const cx = 40 + rand() * (W - 80);
-    const cy = 40 + rand() * (H - 80);
-    const r = 18 + rand() * 58;
-    const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, r);
-    const light = rand() > 0.48;
-    g.addColorStop(0, light ? 'rgba(130, 205, 92, 0.09)' : 'rgba(6, 28, 12, 0.11)');
-    g.addColorStop(1, 'rgba(0, 0, 0, 0)');
-    ctx.fillStyle = g;
-    ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
-  }
-
-  // Fine natural leaf epidermis grain
-  for (let i = 0; i < 2000; i++) {
-    ctx.fillStyle =
-      rand() > 0.5 ? 'rgba(145, 215, 110, 0.045)' : 'rgba(6, 28, 12, 0.055)';
-    ctx.fillRect(rand() * W, rand() * H, 2, 3);
-  }
-
-  // Subtle dark V-crease shadow hugging the curved central midrib
-  ctx.strokeStyle = 'rgba(8, 30, 12, 0.25)';
-  ctx.lineWidth = 64;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  for (let y = 148; y <= 908; y += 18) {
-    const x = getMidribX(y);
-    if (y === 148) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-
-  // Paint curved botanical vein & pillowy ridge straight down EVERY finger's exact cubic curve!
-  const drawFingerVeinAndRelief = (f, side) => {
-    const [p0, p1, p2, p3] = getFingerBezier(f, side);
-
-    // Subtle sunlit upper cushion highlight on each finger
-    ctx.strokeStyle = 'rgba(142, 215, 102, 0.18)';
-    ctx.lineWidth = f.w * 0.65;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(p0[0], p0[1] - f.w * 0.22);
-    ctx.bezierCurveTo(
-      p1[0],
-      p1[1] - f.w * 0.28,
-      p2[0],
-      p2[1] - f.w * 0.22,
-      p3[0],
-      p3[1] - f.w * 0.1
-    );
-    ctx.stroke();
-
-    // Subtle underside edge depth shadow so curved overlapping fingers separate clearly!
-    ctx.strokeStyle = 'rgba(8, 32, 14, 0.26)';
-    ctx.lineWidth = f.w * 0.42;
-    ctx.beginPath();
-    ctx.moveTo(p0[0], p0[1] + f.w * 0.42);
-    ctx.bezierCurveTo(
-      p1[0],
-      p1[1] + f.w * 0.42,
-      p2[0],
-      p2[1] + f.w * 0.34,
-      p3[0],
-      p3[1] + f.w * 0.12
-    );
-    ctx.stroke();
-
-    // Crisp recessed dark vein crease
-    ctx.strokeStyle = 'rgba(8, 32, 14, 0.42)';
-    ctx.lineWidth = 5.5;
-    ctx.beginPath();
-    ctx.moveTo(p0[0], p0[1] + 2);
-    ctx.bezierCurveTo(p1[0], p1[1] + 2, p2[0], p2[1] + 2, p3[0], p3[1] + 1);
-    ctx.stroke();
-
-    // Natural pale olive-green curved lateral vein
-    ctx.strokeStyle = pal.vein;
-    ctx.lineWidth = 3.2;
-    ctx.beginPath();
-    ctx.moveTo(p0[0], p0[1]);
-    ctx.bezierCurveTo(p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]);
-    ctx.stroke();
-
-    // Matching 3D bump relief along each curved lobe & vein
-    bCtx.strokeStyle = 'rgba(215, 215, 215, 0.42)';
-    bCtx.lineWidth = f.w * 0.95;
-    bCtx.lineCap = 'round';
-    bCtx.beginPath();
-    ctx.moveTo(p0[0], p0[1]);
-    bCtx.moveTo(p0[0], p0[1]);
-    bCtx.bezierCurveTo(p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]);
-    bCtx.stroke();
-
-    bCtx.strokeStyle = '#383838';
-    bCtx.lineWidth = 6.5;
-    bCtx.beginPath();
-    bCtx.moveTo(p0[0], p0[1]);
-    bCtx.bezierCurveTo(p1[0], p1[1], p2[0], p2[1], p3[0], p3[1]);
-    bCtx.stroke();
-  };
-
-  drawFingerVeinAndRelief(
-    { y: 172, reach: def.leftCrown.reach * 0.85, arch: def.leftCrown.arch * 0.9, drop: def.leftCrown.drop, w: 30 },
-    -1
-  );
-  drawFingerVeinAndRelief(
-    { y: 172, reach: def.rightCrown.reach * 0.85, arch: def.rightCrown.arch * 0.9, drop: def.rightCrown.drop, w: 30 },
-    1
-  );
-  def.left.forEach((f) => drawFingerVeinAndRelief(f, -1));
-  def.right.forEach((f) => drawFingerVeinAndRelief(f, 1));
-
-  // Gently Curved Tapered Pale-Sage Central Midrib Spine
-  for (let i = 0; i < 42; i++) {
-    const t0 = i / 42;
-    const t1 = (i + 1) / 42;
-    const y0 = 148 + t0 * 762;
-    const y1 = 148 + t1 * 762;
-    const x0 = getMidribX(y0);
-    const x1 = getMidribX(y1);
-    const w = 13.5 * Math.pow(1 - t0, 1.35) + 1.8;
-
-    ctx.strokeStyle = pal.midrib;
-    ctx.lineWidth = w;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(x0, y0);
-    ctx.lineTo(x1, y1);
-    ctx.stroke();
-
-    ctx.strokeStyle = 'rgba(176, 232, 134, 0.42)';
-    ctx.lineWidth = w * 0.36;
-    ctx.beginPath();
-    ctx.moveTo(x0 - 1, y0);
-    ctx.lineTo(x1 - 1, y1);
-    ctx.stroke();
-
-    bCtx.strokeStyle = '#ececec';
-    bCtx.lineWidth = w * 1.3;
-    bCtx.beginPath();
-    bCtx.moveTo(x0, y0);
-    bCtx.lineTo(x1, y1);
-    bCtx.stroke();
-  }
-
-  ctx.restore();
-
-  const map = new THREE.CanvasTexture(colorCanvas);
-  map.colorSpace = THREE.SRGBColorSpace;
-  map.anisotropy = 8;
-
-  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
-  bumpMap.anisotropy = 4;
-
-  return { map, bumpMap };
-}
-
-// Local origin (0, 0, 0) lands EXACTLY at the heart cleft (canvas y = 148 / 960)
-// so every stem attaches cleanly behind the heart sinus!
-function createCurvedLeafGeometry(w, h, droop = 1.0) {
-  const geo = new THREE.PlaneGeometry(w, h, 14, 18);
-  const pos = geo.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const y = pos.getY(i);
-    const nx = x / (w * 0.5);
-    const t = Math.max(0, Math.min(1, (h * 0.5 - y) / h));
-
-    const ny = y - h * 0.346;
-    const archZ = Math.sin(t * Math.PI) * 0.085 * droop - t * t * 0.04 * droop;
-    const vFoldZ = Math.abs(nx) * 0.036 - nx * nx * 0.032;
-
-    pos.setY(i, ny);
-    pos.setZ(i, archZ + vFoldZ);
-  }
-  geo.computeVertexNormals();
-  return geo;
-}
-
-function createTerracottaPotTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d');
-
-  const grad = ctx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0.0, '#c96846');
-  grad.addColorStop(0.55, '#b65839');
-  grad.addColorStop(1.0, '#8f4027');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 256, 256);
-
-  for (let i = 0; i < 3200; i++) {
-    ctx.fillStyle =
-      Math.random() > 0.5 ? 'rgba(255, 224, 198, 0.06)' : 'rgba(52, 20, 10, 0.07)';
-    ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
+// =====================================================
+// 2) MONSTERA HOUSE PLANT (Exact High-Res SVG from public/plant.svg)
+// =====================================================
 function createMonsteraHousePlant() {
   const plant = new THREE.Group();
 
-  // 1) Sleek Tapered Matte Terracotta Pot — LEFT HALF completely open & unobstructed!
-  const potPts = [
-    new THREE.Vector2(0.0, 0.0),
-    new THREE.Vector2(0.19, 0.0),
-    new THREE.Vector2(0.215, 0.03),
-    new THREE.Vector2(0.228, 0.14),
-    new THREE.Vector2(0.25, 0.61),
-    new THREE.Vector2(0.258, 0.64),
-    new THREE.Vector2(0.228, 0.64),
-    new THREE.Vector2(0.22, 0.58),
-  ];
-  const potMat = new THREE.MeshStandardMaterial({
-    map: createTerracottaPotTexture(),
-    roughness: 0.8,
-    metalness: 0.02,
-  });
-  const potMesh = new THREE.Mesh(new THREE.LatheGeometry(potPts, 32), potMat);
-  potMesh.castShadow = true;
-  potMesh.receiveShadow = true;
-  plant.add(potMesh);
+  const plantH = 2.48;
+  const plantW = plantH * (627 / 691);
 
-  const soil = new THREE.Mesh(
-    new THREE.CircleGeometry(0.224, 24),
-    new THREE.MeshStandardMaterial({ color: 0x211610, roughness: 0.96 })
-  );
-  soil.rotation.x = -Math.PI / 2;
-  soil.position.y = 0.595;
-  plant.add(soil);
-
-  // 2) Natural Satin Botanical Materials (NO harsh plastic clearcoat glare!)
-  const stemMat = new THREE.MeshStandardMaterial({
-    color: 0x256934,
-    roughness: 0.62,
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    roughness: 0.82,
+    metalness: 0.0,
+    transparent: true,
+    alphaTest: 0.05,
+    side: THREE.DoubleSide,
+    emissive: new THREE.Color(0xffffff),
+    emissiveIntensity: 0.42,
   });
 
-  // 8 UNIQUE LEAVES matched tightly to B/W reference image_fb3bcb.jpg!
-  // [heartX, heartY, heartZ, midX, midY, midZ, soilX, soilZ, leafW, leafH, rotX, rotY, rotZ, leafIndex, droop]
-  const leafSpecs = [
-    // 0. Top-Right Hero Leaf (largest, upright slightly left tip)
-    [0.52, 2.02, 0.06, 0.24, 1.38, 0.0, 0.06, -0.02, 0.96, 1.08, -0.1, -0.08, -0.05, 0, 0.9],
-    // 1. Top-Left Large Leaf (tucked cleanly BEHIND Leaf 0, arching sideways left)
-    [0.04, 1.72, -0.12, 0.04, 1.24, -0.08, 0.02, -0.06, 0.78, 0.88, -0.08, 0.1, -1.24, 1, 0.85],
-    // 2. Mid-Left Medium Leaf (floating in open space with visible curving stem!)
-    [-0.28, 1.24, -0.02, -0.06, 1.18, -0.03, -0.02, -0.02, 0.49, 0.57, -0.12, 0.1, -1.16, 2, 0.8],
-    // 3. Center Leaf (sits cleanly ABOVE pot rim so pot left face stays open!)
-    [0.02, 1.2, 0.1, 0.01, 0.92, 0.05, 0.0, 0.04, 0.5, 0.56, -0.14, 0.04, -0.08, 3, 0.85],
-    // 4. Mid-Right Cascading Leaf
-    [0.74, 1.24, 0.06, 0.32, 0.98, 0.02, 0.1, -0.01, 0.8, 0.86, -0.12, -0.12, 0.06, 4, 0.92],
-    // 5. Lower-Left Small Leaf (distinct slender curved stem going right into pot!)
-    [-0.46, 0.82, -0.02, -0.18, 0.82, -0.02, -0.06, 0.02, 0.44, 0.5, -0.1, 0.1, -1.28, 5, 0.8],
-    // 6. Bottom-Left Hero Leaf — stays cleanly LEFT of pot (x <= -0.28) so pot left side is 100% open!
-    [-0.52, 0.68, 0.14, -0.24, 0.72, 0.06, -0.1, 0.05, 0.62, 0.72, -0.1, 0.08, -0.58, 6, 0.9],
-    // 7. Bottom-Right Hero Leaf — drapes diagonally over ONLY the RIGHT HALF (x >= 0.00) of the pot!
-    [0.29, 0.73, 0.24, 0.16, 0.68, 0.12, 0.08, 0.06, 0.72, 0.82, -0.1, -0.1, 0.62, 7, 0.92],
-  ];
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(plantW, plantH), mat);
+  mesh.position.set(0, plantH / 2 - 0.05, 0);
+  mesh.receiveShadow = true;
+  mesh.visible = false; // Avoids any 1-frame flash before SVG renders
+  plant.add(mesh);
 
-  leafSpecs.forEach(
-    ([ex, ey, ez, mx, my, mz, sx, sz, lw, lh, rx, ry, rz, leafIdx, droop]) => {
-      const { map, bumpMap } = createRealisticMonsteraLeafTextures(leafIdx);
-      const leafMat = new THREE.MeshStandardMaterial({
-        map,
-        bumpMap,
-        bumpScale: 0.018,
-        alphaTest: 0.45,
-        transparent: false,
-        side: THREE.DoubleSide,
-        roughness: 0.62,
-        metalness: 0.0,
-        emissive: new THREE.Color(0xffffff),
-        emissiveMap: map,
-        emissiveIntensity: 0.24, // Keeps rich deep green legible against dark room wall without glare!
-      });
+  // Soft floor shadow under the terracotta pot
+  const shadowCanvas = document.createElement('canvas');
+  shadowCanvas.width = 256;
+  shadowCanvas.height = 128;
+  const sCtx = shadowCanvas.getContext('2d');
+  const sGrad = sCtx.createRadialGradient(128, 64, 8, 128, 64, 118);
+  sGrad.addColorStop(0, 'rgba(6, 5, 16, 0.58)');
+  sGrad.addColorStop(0.6, 'rgba(6, 5, 16, 0.24)');
+  sGrad.addColorStop(1, 'rgba(6, 5, 16, 0)');
+  sCtx.fillStyle = sGrad;
+  sCtx.fillRect(0, 0, 256, 128);
 
-      const stemCurve = new THREE.CatmullRomCurve3([
-        new THREE.Vector3(sx, 0.58, sz),
-        new THREE.Vector3(mx, my, mz),
-        new THREE.Vector3(ex, ey, ez - 0.015),
-      ]);
-      const stem = new THREE.Mesh(
-        createTaperedOrganicTube(stemCurve, 18, 8, (u) => {
-          const r = 0.018 * (1 - u * 0.42);
-          return [r, r];
-        }),
-        stemMat
-      );
-      stem.castShadow = true;
-      plant.add(stem);
-
-      const leaf = new THREE.Mesh(createCurvedLeafGeometry(lw, lh, droop), leafMat);
-      leaf.position.set(ex, ey, ez);
-      leaf.rotation.set(rx, ry, rz);
-      leaf.castShadow = true;
-      leaf.receiveShadow = true;
-      plant.add(leaf);
-    }
+  const floorShadow = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.15, 0.42),
+    new THREE.MeshBasicMaterial({
+      map: new THREE.CanvasTexture(shadowCanvas),
+      transparent: true,
+      depthWrite: false,
+    })
   );
+  floorShadow.rotation.x = -Math.PI / 2;
+  floorShadow.position.set(-0.04, 0.015, 0.02);
+  plant.add(floorShadow);
+
+  // Render /plant.svg at 2x HD resolution (1254 × 1382) onto CanvasTexture
+  fetch('/plant.svg')
+    .then((res) => {
+      if (!res.ok) throw new Error('Could not load /plant.svg');
+      return res.text();
+    })
+    .then((svgText) => {
+      let cleanSvg = svgText.replace(/<metadata[\s\S]*?<\/metadata>/i, '');
+      if (!/\bwidth=/.test(cleanSvg.slice(0, 300))) {
+        cleanSvg = cleanSvg.replace(/<svg\b/, '<svg width="627" height="691"');
+      }
+
+      const blob = new Blob([cleanSvg], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1254;
+        canvas.height = 1382;
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 8;
+        tex.needsUpdate = true;
+
+        mat.map = tex;
+        mat.emissiveMap = tex;
+        mat.needsUpdate = true;
+        mesh.visible = true;
+      };
+
+      img.src = url;
+    })
+    .catch((err) => console.error('Plant SVG load error:', err));
 
   return plant;
 }
