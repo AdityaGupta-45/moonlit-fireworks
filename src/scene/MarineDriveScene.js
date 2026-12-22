@@ -3,39 +3,117 @@ import * as THREE from 'three';
 // =====================================================
 // MARINE DRIVE SUNSET SCENE
 // Realistic Golden-Hour Sunset/Sunrise Sky, Sunbeams,
-// Backlit Clouds, Glowing Arabian Sea, Malabar Hill,
+// Backlit Clouds, Glowing Arabian Sea,
+// Malabar Hill + Mumbai Skyline Silhouettes,
+// Pale Weathered Concrete Promenade Ledge,
 // Distant Tall Ship SVG & Sitting Couple SVG
 // =====================================================
 
-function createMarineConcreteTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 512;
-  canvas.height = 256;
-  const ctx = canvas.getContext('2d');
+function createMarineConcreteMaterials() {
+  const buildSlabCanvas = (isTop) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1024;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
 
-  // Weathered warm sunset-tinted Marine Drive concrete parapet
-  const grad = ctx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0.0, '#7c6558');
-  grad.addColorStop(0.45, '#5e4d46');
-  grad.addColorStop(1.0, '#3a2f2e');
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 512, 256);
+    // Exact pale weathered Marine Drive concrete grey
+    const grad = ctx.createLinearGradient(0, 0, 0, 256);
+    if (isTop) {
+      grad.addColorStop(0.0, '#ccced2');
+      grad.addColorStop(0.45, '#c2c5ca');
+      grad.addColorStop(1.0, '#b5b8be');
+    } else {
+      // Front vertical concrete face: subtly shaded so 3D ledge reads clearly
+      grad.addColorStop(0.0, '#8d9096');
+      grad.addColorStop(0.14, '#a6a9af');
+      grad.addColorStop(0.65, '#9b9ea5');
+      grad.addColorStop(1.0, '#888c93');
+    }
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1024, 256);
 
-  // Fine weathered concrete speckle & subtle vertical joint seams
-  for (let i = 0; i < 4800; i++) {
-    ctx.fillStyle =
-      Math.random() > 0.5 ? 'rgba(255, 200, 145, 0.06)' : 'rgba(20, 12, 12, 0.075)';
-    ctx.fillRect(Math.random() * 512, Math.random() * 256, 2, 2);
-  }
-  ctx.fillStyle = 'rgba(26, 16, 14, 0.28)';
-  ctx.fillRect(168, 0, 3, 256);
-  ctx.fillRect(344, 0, 3, 256);
+    // Soft organic weathered concrete mottling (light dust & darker rain patches)
+    for (let i = 0; i < 95; i++) {
+      const cx = Math.random() * 1024;
+      const cy = Math.random() * 256;
+      const rx = 28 + Math.random() * 95;
+      const ry = 14 + Math.random() * 44;
+      const lighter = Math.random() > 0.45;
+      const rg = ctx.createRadialGradient(cx, cy, 4, cx, cy, rx);
+      rg.addColorStop(
+        0,
+        lighter ? 'rgba(232, 234, 237, 0.22)' : 'rgba(118, 122, 128, 0.16)'
+      );
+      rg.addColorStop(1, 'rgba(180, 182, 186, 0)');
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(1, ry / rx);
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.repeat.set(4, 1);
-  return tex;
+    // Fine concrete aggregate grain & weathering speckles
+    for (let i = 0; i < 8500; i++) {
+      const x = Math.random() * 1024;
+      const y = Math.random() * 256;
+      const sz = Math.random() > 0.78 ? 2 : 1.3;
+      ctx.fillStyle =
+        Math.random() > 0.48
+          ? 'rgba(240, 242, 245, 0.14)'
+          : 'rgba(84, 88, 94, 0.13)';
+      ctx.fillRect(x, y, sz, sz);
+    }
+
+    // Authentic Marine Drive concrete slab expansion joints
+    const seamPositions = [170, 342, 512, 682, 854];
+    seamPositions.forEach((sx) => {
+      ctx.fillStyle = isTop ? 'rgba(98, 102, 108, 0.45)' : 'rgba(72, 76, 82, 0.42)';
+      ctx.fillRect(sx, 0, 2.5, 256);
+      ctx.fillStyle = 'rgba(236, 238, 240, 0.32)';
+      ctx.fillRect(sx + 2.5, 0, 1.5, 256);
+    });
+
+    if (isTop) {
+      // Subtle weathered highlight along ocean-facing & camera-facing slab edges
+      ctx.fillStyle = 'rgba(242, 244, 246, 0.28)';
+      ctx.fillRect(0, 244, 1024, 12);
+    } else {
+      // Soft shadow right underneath the top overhanging lip
+      const lipShadow = ctx.createLinearGradient(0, 0, 0, 26);
+      lipShadow.addColorStop(0, 'rgba(56, 58, 64, 0.42)');
+      lipShadow.addColorStop(1, 'rgba(56, 58, 64, 0.0)');
+      ctx.fillStyle = lipShadow;
+      ctx.fillRect(0, 0, 1024, 26);
+    }
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.repeat.set(3, 1);
+    tex.anisotropy = 4;
+    return tex;
+  };
+
+  const topMat = new THREE.MeshBasicMaterial({
+    map: buildSlabCanvas(true),
+    toneMapped: false, // Keeps exact pale weathered concrete grey from reference
+  });
+
+  const frontMat = new THREE.MeshBasicMaterial({
+    map: buildSlabCanvas(false),
+    toneMapped: false,
+  });
+
+  const sideMat = new THREE.MeshBasicMaterial({
+    color: 0x9c9fa5,
+    toneMapped: false,
+  });
+
+  // BoxGeometry material order: [+x, -x, +y (top), -y (bottom), +z (front), -z (back)]
+  return [sideMat, sideMat, topMat, sideMat, frontMat, sideMat];
 }
 
 function createMarineSunsetBackdrop() {
@@ -125,13 +203,11 @@ function createMarineSunsetBackdrop() {
         float cBase = fbm(cloudUv);
         float cDetail = fbm(cloudUv * 2.1 - vec2(uTime * 0.003, 0.4));
         float cloudMask = smoothstep(0.46, 0.78, cBase * 0.72 + cDetail * 0.28);
-        // Keep clouds naturally layered in mid/low sky, never harsh over the sun disc
         float cloudBand = smoothstep(horizonY + 0.02, horizonY + 0.14, vUv.y)
                         * smoothstep(0.84, 0.46, vUv.y);
         float sunClear = smoothstep(0.035, 0.15, dist);
         float cloudAlpha = cloudMask * cloudBand * (0.38 + 0.25 * sunClear);
 
-        // Cloud shading: deep dusty plum far away, glowing molten gold near the sun
         float sunProximity = exp(-dist * 3.2);
         vec3 cloudShadowCol = vec3(0.32, 0.17, 0.22);
         vec3 cloudLitCol    = vec3(1.00, 0.62, 0.24);
@@ -259,27 +335,218 @@ function createMarineArabianSea() {
   return { mesh, material: mat };
 }
 
-function createMalabarHillHeadland() {
-  const shape = new THREE.Shape();
-  shape.moveTo(0.0, 0.0);
-  shape.quadraticCurveTo(1.2, 0.85, 2.8, 1.08);
-  shape.quadraticCurveTo(6.5, 1.24, 12.0, 1.22);
-  shape.quadraticCurveTo(22.0, 1.38, 36.0, 1.28);
-  shape.lineTo(42.0, 1.15);
-  shape.lineTo(42.0, -0.35);
-  shape.lineTo(0.0, -0.35);
-  shape.closePath();
+// =====================================================
+// RIGHT-SIDE MALABAR HILL + MUMBAI SKYLINE BUILDINGS
+// Hazy sunset silhouette matching real Marine Drive view
+// =====================================================
+function createMalabarHillSkyline() {
+  const W = 2048;
+  const H = 512;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  // Plane covers world X: [3.5 .. 51.5] (48u), world Y: [-0.05 .. 11.95] (12u) -> 42.67 px per unit
+  const pxPerUnit = W / 48.0;
+  const toX = (wx) => (wx - 3.5) * pxPerUnit;
+  const toY = (wy) => H - (wy + 0.05) * pxPerUnit;
+
+  // Helper to draw a hazy distant skyscraper with subtle sunset rim & architectural depth
+  const drawTower = ({
+    x,
+    w,
+    h,
+    baseY = 1.0,
+    layer = 'front',
+    slantedTop = 0,
+    stepRight = null,
+    spire = 0,
+  }) => {
+    const left = toX(x);
+    const width = w * pxPerUnit;
+    const top = toY(h);
+    const bottom = toY(baseY - 0.55);
+    const height = bottom - top;
+
+    // Atmospheric sunset haze gradient: softer/paler near top, deeper hazy mauve near base
+    const grad = ctx.createLinearGradient(left, top, left, bottom);
+    if (layer === 'back') {
+      grad.addColorStop(0.0, 'rgba(138, 108, 102, 0.52)');
+      grad.addColorStop(0.55, 'rgba(124, 96, 93, 0.60)');
+      grad.addColorStop(1.0, 'rgba(104, 78, 78, 0.68)');
+    } else {
+      grad.addColorStop(0.0, 'rgba(116, 88, 86, 0.72)');
+      grad.addColorStop(0.5, 'rgba(102, 76, 76, 0.80)');
+      grad.addColorStop(1.0, 'rgba(84, 62, 65, 0.86)');
+    }
+
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(left, bottom);
+    ctx.lineTo(left, top + (slantedTop < 0 ? -slantedTop * pxPerUnit : 0));
+    ctx.lineTo(left + width, top + (slantedTop > 0 ? slantedTop * pxPerUnit : 0));
+    ctx.lineTo(left + width, bottom);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle recessed side volume / stepped wing
+    if (stepRight) {
+      const sw = stepRight.w * pxPerUnit;
+      const st = toY(stepRight.h);
+      ctx.fillStyle =
+        layer === 'back' ? 'rgba(118, 92, 90, 0.50)' : 'rgba(92, 69, 71, 0.72)';
+      ctx.fillRect(left + width - 1, st, sw, bottom - st);
+    }
+
+    // Faint warm golden-peach sunset light grazing the left (sun-facing) edge of each tower
+    const rimGrad = ctx.createLinearGradient(left, top, left + Math.max(8, width * 0.28), top);
+    rimGrad.addColorStop(
+      0.0,
+      layer === 'back' ? 'rgba(232, 168, 130, 0.16)' : 'rgba(246, 178, 132, 0.22)'
+    );
+    rimGrad.addColorStop(1.0, 'rgba(246, 178, 132, 0.0)');
+    ctx.fillStyle = rimGrad;
+    ctx.fillRect(left, top + Math.abs(slantedTop) * pxPerUnit, Math.max(8, width * 0.28), height);
+
+    // Subtle vertical facade seam for realistic skyscraper massing
+    if (width > 34) {
+      ctx.fillStyle = 'rgba(72, 52, 56, 0.18)';
+      ctx.fillRect(left + width * 0.56, top + 6, Math.max(2, width * 0.06), height - 10);
+    }
+
+    // Optional faint rooftop spire/antenna
+    if (spire > 0) {
+      const spX = left + width * 0.45;
+      ctx.strokeStyle = 'rgba(116, 88, 86, 0.65)';
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(spX, top);
+      ctx.lineTo(spX, top - spire * pxPerUnit);
+      ctx.stroke();
+    }
+  };
+
+  // 1) Distant Background Skyline Layer (softer & more misty for city depth)
+  const backTowers = [
+    { x: 23.0, w: 1.1, h: 2.35, layer: 'back' },
+    { x: 25.0, w: 1.4, h: 2.8, layer: 'back' },
+    { x: 28.0, w: 1.5, h: 2.6, layer: 'back' },
+    { x: 32.2, w: 1.25, h: 3.7, layer: 'back' },
+    { x: 34.0, w: 1.35, h: 3.1, layer: 'back' },
+    { x: 38.0, w: 1.4, h: 4.5, layer: 'back' },
+    { x: 40.8, w: 1.6, h: 4.0, layer: 'back' },
+    { x: 44.2, w: 1.7, h: 4.6, layer: 'back' },
+    { x: 47.6, w: 1.8, h: 3.9, layer: 'back' },
+  ];
+  backTowers.forEach(drawTower);
+
+  // 2) Main Iconic Malabar Hill / South Mumbai Skyline Towers (matching reference silhouette)
+  const mainTowers = [
+    // First low wide building on left-center of headland
+    { x: 16.6, w: 1.95, h: 2.65, layer: 'front' },
+    // Small low silhouette roof bumps between first and second tower
+    { x: 19.3, w: 0.9, h: 1.95, layer: 'back' },
+    // Standalone slender mid-height tower
+    { x: 20.8, w: 1.32, h: 3.75, slantedTop: -0.08, layer: 'front' },
+    // Low mid-rise cluster leading into the iconic tall tower
+    { x: 23.8, w: 1.35, h: 2.45, layer: 'front' },
+    // ICONIC TALL SLENDER SKYSCRAPER (centerpiece tower)
+    {
+      x: 25.9,
+      w: 1.38,
+      h: 7.45,
+      layer: 'front',
+      stepRight: { w: 1.55, h: 2.95 },
+    },
+    // Stepped Twin / Clustered High-Rises right of the slender tower
+    { x: 29.7, w: 1.22, h: 4.95, slantedTop: -0.14, layer: 'front' },
+    {
+      x: 30.85,
+      w: 1.42,
+      h: 6.15,
+      slantedTop: -0.18,
+      spire: 0.55,
+      layer: 'front',
+      stepRight: { w: 0.95, h: 3.65 },
+    },
+    // BROAD TALL LANDMARK SKYSCRAPER on the right
+    {
+      x: 34.4,
+      w: 2.15,
+      h: 6.85,
+      slantedTop: 0.06,
+      layer: 'front',
+      stepRight: { w: 1.2, h: 5.05 },
+    },
+    // Additional towers continuing smoothly off the right edge of screen
+    { x: 38.4, w: 1.28, h: 4.2, layer: 'front' },
+    { x: 40.0, w: 1.55, h: 5.55, slantedTop: -0.1, layer: 'front' },
+    { x: 42.3, w: 1.4, h: 3.85, layer: 'front' },
+    { x: 44.0, w: 1.85, h: 6.05, layer: 'front', stepRight: { w: 1.1, h: 4.35 } },
+    { x: 47.4, w: 1.65, h: 4.9, layer: 'front' },
+    { x: 49.5, w: 1.9, h: 5.4, layer: 'front' },
+  ];
+  mainTowers.forEach(drawTower);
+
+  // 3) Low Coastal Headland & Treed Shoreline Base (extends smoothly from left nose to right edge)
+  const coastGrad = ctx.createLinearGradient(0, toY(1.9), 0, H);
+  coastGrad.addColorStop(0.0, 'rgba(92, 68, 70, 0.84)');
+  coastGrad.addColorStop(0.65, 'rgba(78, 56, 61, 0.88)');
+  coastGrad.addColorStop(1.0, 'rgba(68, 48, 54, 0.90)');
+
+  ctx.fillStyle = coastGrad;
+  ctx.beginPath();
+  ctx.moveTo(toX(4.1), H);
+  ctx.quadraticCurveTo(toX(4.4), toY(0.95), toX(5.6), toY(1.22));
+
+  // Subtle natural undulating treeline / Malabar Hill ridge
+  for (let wx = 6.0; wx <= 51.5; wx += 0.65) {
+    const hillRise = Math.min(0.45, Math.max(0, (wx - 12.0) * 0.018));
+    const treeBump =
+      Math.sin(wx * 1.45) * 0.09 +
+      Math.sin(wx * 3.7 + 1.2) * 0.055 +
+      Math.cos(wx * 6.3) * 0.03;
+    const wy = 1.22 + hillRise + treeBump;
+    ctx.lineTo(toX(wx), toY(wy));
+  }
+
+  ctx.lineTo(W, H);
+  ctx.closePath();
+  ctx.fill();
+
+  // 4) Soft Sunset Sea-Mist Veil across the lower coastline so headland melts into horizon
+  ctx.globalCompositeOperation = 'source-atop';
+  const mistGrad = ctx.createLinearGradient(0, toY(3.2), 0, H);
+  mistGrad.addColorStop(0.0, 'rgba(235, 162, 118, 0.0)');
+  mistGrad.addColorStop(0.62, 'rgba(226, 146, 108, 0.16)');
+  mistGrad.addColorStop(1.0, 'rgba(218, 134, 96, 0.34)');
+  ctx.fillStyle = mistGrad;
+  ctx.fillRect(0, 0, W, H);
+
+  // Subtle warm atmospheric haze on the left nose closest to the sun
+  const sunHaze = ctx.createLinearGradient(toX(4.0), 0, toX(24.0), 0);
+  sunHaze.addColorStop(0.0, 'rgba(255, 192, 128, 0.28)');
+  sunHaze.addColorStop(1.0, 'rgba(255, 192, 128, 0.0)');
+  ctx.fillStyle = sunHaze;
+  ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'source-over';
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  tex.needsUpdate = true;
 
   const mesh = new THREE.Mesh(
-    new THREE.ShapeGeometry(shape),
+    new THREE.PlaneGeometry(48.0, 12.0),
     new THREE.MeshBasicMaterial({
-      color: 0x4a2c29,
+      map: tex,
       transparent: true,
-      opacity: 0.72,
       depthWrite: false,
+      toneMapped: false,
     })
   );
-  mesh.position.set(4.8, 0.02, -52.5);
+  mesh.position.set(27.5, 5.95, -52.5);
   return mesh;
 }
 
@@ -439,20 +706,20 @@ function createTallShipSVG(svgUrl = '/tall_ship_color.svg') {
 function createMarineDriveCoupleSVG(svgUrl = '/couple.svg') {
   const coupleGroup = new THREE.Group();
 
-  // Subtle contact shadow on top of the concrete seawall ledge
+  // Natural contact shadow resting on top of the pale concrete seawall ledge
   const shadowCanvas = document.createElement('canvas');
   shadowCanvas.width = 256;
   shadowCanvas.height = 64;
   const sCtx = shadowCanvas.getContext('2d');
   const sGrad = sCtx.createRadialGradient(128, 32, 8, 128, 32, 120);
-  sGrad.addColorStop(0.0, 'rgba(18, 9, 8, 0.62)');
-  sGrad.addColorStop(0.65, 'rgba(18, 9, 8, 0.25)');
-  sGrad.addColorStop(1.0, 'rgba(18, 9, 8, 0.0)');
+  sGrad.addColorStop(0.0, 'rgba(42, 44, 50, 0.52)');
+  sGrad.addColorStop(0.65, 'rgba(42, 44, 50, 0.20)');
+  sGrad.addColorStop(1.0, 'rgba(42, 44, 50, 0.0)');
   sCtx.fillStyle = sGrad;
   sCtx.fillRect(0, 0, 256, 64);
 
   const shadowMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.45, 0.42),
+    new THREE.PlaneGeometry(1.48, 0.44),
     new THREE.MeshBasicMaterial({
       map: new THREE.CanvasTexture(shadowCanvas),
       transparent: true,
@@ -690,33 +957,27 @@ export function createMarineDriveScene() {
   const sea = createMarineArabianSea();
   root.add(sea.mesh);
 
-  // 3) Distant Backlit Malabar Hill Headland on Right Horizon
-  const headland = createMalabarHillHeadland();
-  root.add(headland);
+  // 3) Distant Hazy Malabar Hill Headland + Mumbai Skyline Buildings on Right Horizon
+  const skyline = createMalabarHillSkyline();
+  root.add(skyline);
 
   // 4) Far-Away Tall Ship SVG Gliding Ultra-Slowly on the Left Side of the Ocean
   const ship = createTallShipSVG('/tall_ship_color.svg');
   ship.position.set(-18.5, 0.03, -49.5);
   root.add(ship);
 
-  // 5) Marine Drive Concrete Seawall Promenade Ledge (Foreground)
-  const wallTex = createMarineConcreteTexture();
-  const wallMat = new THREE.MeshStandardMaterial({
-    map: wallTex,
-    roughness: 0.88,
-    metalness: 0.05,
-  });
-  const seawall = new THREE.Mesh(new THREE.BoxGeometry(28, 1.5, 1.05), wallMat);
+  // 5) Marine Drive Pale Weathered Concrete Seawall Promenade Ledge (Foreground)
+  const wallMaterials = createMarineConcreteMaterials();
+  const seawall = new THREE.Mesh(new THREE.BoxGeometry(28, 1.5, 1.05), wallMaterials);
   seawall.position.set(0, 0.17, 2.72); // Top surface at y = 0.92
-  seawall.receiveShadow = true;
   root.add(seawall);
 
-  // Warm sunset-lit beveled ocean-facing rim on the concrete parapet
+  // Crisp light-grey concrete bevel lip along the ocean edge of the parapet
   const wallLip = new THREE.Mesh(
-    new THREE.BoxGeometry(28, 0.06, 0.08),
-    new THREE.MeshStandardMaterial({ color: 0xd98f58, roughness: 0.78 })
+    new THREE.BoxGeometry(28, 0.055, 0.08),
+    new THREE.MeshBasicMaterial({ color: 0xd4d6da, toneMapped: false })
   );
-  wallLip.position.set(0, 0.91, 2.21);
+  wallLip.position.set(0, 0.915, 2.21);
   root.add(wallLip);
 
   // 6) Couple SVG Sitting Together on Marine Drive Ledge
